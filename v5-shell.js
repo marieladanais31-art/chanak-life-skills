@@ -8,6 +8,10 @@ import { JUNIOR_TRACKS, JUNIOR_PROJECTS } from './projects.js';
 import { JUNIOR_CAPSULES_G } from './junior_capsules_grade.js';
 import { downloadProgress, restoreFromFile } from './progress_backup.js';
 import { readExistingProgress } from './v5_progress_reader.js';
+import {
+  whyDanielHtml, domainsPanelHtml, domainSpeech, devotionalHtml, toolsHtml, downloadCoat, coatSvg,
+  markPracticed, radarValues, toggleOpen, saveReflection, toggleTrackerDay, saveHabitName, saveCoat, readCoat,
+} from './v5_interactive.js';
 import { GUIDE_V5, GUIDE_ORDER_SPROUTS, GUIDE_ORDER_SEEDS } from './guide_v5.js';
 import {
   DOMAINS_V5,
@@ -46,6 +50,7 @@ const STATE = {
   day: 'mon',
   jrTrack: JUNIOR_TRACKS[0].id,
   selectedStop: 0,
+  dom: null,
   reminders: 0,
   faded: 0,
   k2Board: [
@@ -226,7 +231,7 @@ function renderRadarSvg() {
     svg += `<text x="${lx.toFixed(1)}" y="${(ly - 4).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="800" fill="${d.code === activeDom.code ? '#B45309' : '#6D28D9'}">${d.code}</text>`;
     svg += `<text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${anchor}" font-size="10" font-weight="600" fill="#16212E">${en ? d.en : d.es}</text>`;
   });
-  const vals = DOMAINS_V5.map((d) => (d.code === activeDom.code ? 88 : 68));
+  const vals = radarValues();
   const dataPts = vals.map((v, i) => pt(maxR * (v / 100), i).map((c) => c.toFixed(1)).join(',')).join(' ');
   svg += `<polygon points="${dataPts}" fill="rgba(109,40,217,0.16)" stroke="#6D28D9" stroke-width="2.5" />`;
   return svg;
@@ -290,7 +295,7 @@ function tabIntroHtml(tab, en) {
 function renderPanel() {
   const en = STATE.lang === 'en';
   const body = renderPanelBody();
-  if (STATE.tab === 'home') return body + guideHomeHtml(en);
+  if (STATE.tab === 'home') return body + whyDanielHtml(en) + guideHomeHtml(en);
   return tabIntroHtml(STATE.tab, en) + body;
 }
 
@@ -351,7 +356,7 @@ function renderPanelBody() {
           <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-life-violet);">
             <span class="v5-badge" style="margin-bottom:6px;">ChanakCoins · §6.6</span>
             <strong style="display:block;">${en ? 'How to Earn More' : 'Cómo ganar más'}</strong>
-            <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">+50 (≥80%) · +100 (≥98%) · +100 ${en ? 'trait' : 'rasgo'} · +20–40 ${en ? 'capsule' : 'cápsula'}</p>
+            <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">+50 (≥80%) · +100 (≥98%) · Flex: ${en ? 'automatic' : 'automático'}</p>
             <button class="v5-btn v5-btn-gold" data-goto="map">${en ? 'My Map →' : 'Mi Mapa →'}</button>
           </div>
         </div>`;
@@ -385,38 +390,7 @@ function renderPanelBody() {
 
   if (STATE.tab === 'devotional') {
     const dayLabels = [['mon', en ? 'Mon' : 'Lun'], ['tue', en ? 'Tue' : 'Mar'], ['wed', en ? 'Wed' : 'Mié'], ['thu', en ? 'Thu' : 'Jue'], ['fri', en ? 'Fri' : 'Vie']];
-    return `
-      <div class="v5-card" style="border-left:4px solid var(--chanak-life-violet);">
-        <strong>🎵 ${en ? '1. Optional Worship Song (Start)' : '1. Alabanza opcional (Inicio)'}</strong>
-      </div>
-      <div class="v5-grid-2" style="margin-bottom:16px;">
-        <div class="v5-card" style="margin-bottom:0;border-top:4px solid #0EA5E9;">
-          <strong style="display:block;margin-bottom:6px;">🏳️ ${en ? `2. ${PLEDGES_V5.flag.enTitle}` : `2. ${PLEDGES_V5.flag.esTitle}`}</strong>
-          <p style="font-size:13.5px;margin-bottom:8px;">“${en ? PLEDGES_V5.flag.en : PLEDGES_V5.flag.es}”</p>
-          <button class="v5-btn v5-btn-teal" id="v5-speak-flag">🔊</button>
-        </div>
-        <div class="v5-card" style="margin-bottom:0;border-top:4px solid #15803D;">
-          <strong style="display:block;margin-bottom:6px;">📖 ${en ? `3. ${PLEDGES_V5.bible.enTitle}` : `3. ${PLEDGES_V5.bible.esTitle}`}</strong>
-          <p style="font-size:13.5px;margin-bottom:8px;">“${en ? PLEDGES_V5.bible.en : PLEDGES_V5.bible.es}”</p>
-          <button class="v5-btn v5-btn-teal" id="v5-speak-bible">🔊</button>
-        </div>
-      </div>
-      <div class="v5-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <span class="v5-badge">${domain.code} · ${loc.trait} · ${loc.passage}</span>
-          <button class="v5-btn v5-btn-outline" id="v5-dl-pledges">⬇️ ${en ? 'Download Pledges' : 'Descargar Pledges'}</button>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
-          ${dayLabels.map(([k, lbl]) => `<button class="v5-tab ${STATE.day === k ? 'is-active' : ''}" data-day="${k}">${lbl}</button>`).join('')}
-        </div>
-        <h3 style="font-size:21px;margin-bottom:6px;">${dailyItem.title}</h3>
-        <p style="font-size:14px;margin-bottom:10px;">${dailyItem.text}</p>
-        <p style="font-size:13.5px;font-weight:700;color:var(--chanak-local);">${dailyItem.practice}</p>
-        <button class="v5-btn v5-btn-teal" style="margin-top:10px;" id="v5-speak-daily">🔊 ${en ? 'Listen' : 'Escuchar'}</button>
-      </div>
-      <div class="v5-card" style="border-left:4px solid var(--chanak-life-violet);">
-        <strong>🎵 ${en ? '6. Optional Worship Song (Close)' : '6. Alabanza opcional (Cierre)'}</strong>
-      </div>`;
+    return devotionalHtml({ STATE, en, week: raw.week, loc, domain, dailyItem, PLEDGES: PLEDGES_V5, dayLabels });
   }
 
   if (STATE.tab === 'k2') {
@@ -451,6 +425,7 @@ function renderPanelBody() {
   if (STATE.tab === 'map') {
     const cur = TREASURE_MAP_STOPS[STATE.selectedStop];
     return `
+      ${whyDanielHtml(en)}
       <div class="v5-card">
         <h2 style="font-size:23px;text-align:center;margin-bottom:8px;">${en ? 'Treasure Map: Christ’s Character' : 'Mapa del Tesoro: Carácter de Cristo'}</h2>
         <svg viewBox="0 0 920 280" style="width:100%;height:auto;display:block;margin:0 auto;">
@@ -467,8 +442,10 @@ function renderPanelBody() {
           <button class="v5-btn v5-btn-teal" id="v5-speak-stop">🔊 ${en ? 'Hear Daniel' : 'Escuchar'}</button>
         </div>
       </div>
+      ${domainsPanelHtml(STATE, en, domain.code)}
       <div class="v5-card">
-        <h2 style="font-size:22px;margin-bottom:12px;">${en ? 'Balance across the 7 Domains (D1–D7)' : 'Equilibrio en los 7 Dominios (D1–D7)'}</h2>
+        <h2 style="font-size:22px;margin-bottom:12px;">${en ? 'Your balance across the 7 Domains' : 'Tu equilibrio en los 7 Dominios'}</h2>
+        <p style="font-size:13px;color:var(--chanak-ink-muted);margin-bottom:10px;">${en ? 'Each time you tap “I practiced this today” in a domain, its area grows. Real data from this device.' : 'Cada vez que tocas «Lo practiqué hoy» en un dominio, su área crece. Datos reales de este dispositivo.'}</p><h2 style="display:none"></h2>
         <div class="v5-radar-wrap">
           <svg class="v5-radar-svg" viewBox="0 0 480 400">${renderRadarSvg()}</svg>
           <div>
@@ -497,14 +474,8 @@ function renderPanelBody() {
       </div>`;
   }
 
-  // tools (READ-ONLY summary of saved progress + absolute /index.html link to existing RIASEC test)
-  const snap = readExistingProgress(localStorage);
-  return `
-    <div class="v5-card">
-      <h2 style="font-size:22px;margin-bottom:6px;">${en ? 'Interactive Tools' : 'Herramientas Interactivas'}</h2>
-      <p style="font-size:13.5px;color:var(--chanak-ink-muted);margin-bottom:12px;">${en ? 'Read-only view of your saved progress. No localStorage keys are renamed or modified.' : 'Vista de solo lectura de tu avance guardado. Ninguna clave de localStorage se renombra ni modifica.'}</p>
-      <iframe id="v5-tools-frame" class="v5-tools-frame" title="${en ? 'Interactive Tools' : 'Herramientas Interactivas'}" src="${frameSrc('herramientas')}"></iframe>
-    </div>`;
+  // herramientas nativas (escriben en las mismas claves de siempre)
+  return toolsHtml(en, frameSrc('test-dones'));
 }
 
 function fitToolsFrame() {
@@ -516,7 +487,8 @@ function fitToolsFrame() {
       if (d && d.body) f.style.height = Math.max(520, d.documentElement.scrollHeight + 8) + 'px';
     } catch (e) { /* mismo origen; si falla, queda la altura mínima */ }
   };
-  f.addEventListener('load', () => { resize(); const t = setInterval(() => { if (!document.body.contains(f)) clearInterval(t); else resize(); }, 800); });
+  f.addEventListener('load', () => {
+    if (!f.getAttribute('src')) return; resize(); const t = setInterval(() => { if (!document.body.contains(f)) clearInterval(t); else resize(); }, 800); });
 }
 
 function render() {
@@ -625,5 +597,39 @@ function render() {
   });
   document.getElementById('v5-renew-rem')?.addEventListener('click', () => { STATE.reminders = 0; STATE.faded = 0; render(); });
 }
+
+// Acciones interactivas (delegadas; se registran una sola vez)
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act; const en = STATE.lang === 'en';
+  const wk = currentWeek().raw.week;
+  if (act === 'dom') { STATE.dom = el.dataset.code; render(); }
+  else if (act === 'practice') { markPracticed(el.dataset.code); render(); }
+  else if (act === 'speak-dom') speakText(domainSpeech(el.dataset.code, en));
+  else if (act === 'step') { toggleOpen(wk, STATE.day, Number(el.dataset.i)); render(); }
+  else if (act === 'speak') {
+    const t = el.dataset.t; const { loc } = currentWeek();
+    const di = (DAILY_DEVOTIONALS[String(wk)] || DAILY_DEVOTIONALS['1'])[STATE.day][STATE.lang];
+    speakText(t === 'flag' ? (en ? PLEDGES_V5.flag.en : PLEDGES_V5.flag.es) : t === 'bible' ? (en ? PLEDGES_V5.bible.en : PLEDGES_V5.bible.es) : `${di.title}. ${di.text} ${di.practice}`);
+  }
+  else if (act === 'day') { toggleTrackerDay(Number(el.dataset.i)); render(); }
+  else if (act === 'coat-dl') downloadCoat(readCoat(), en);
+  else if (act === 'test-open') {
+    const w = document.getElementById('v5-test-wrap'); const f = document.getElementById('v5-tools-frame');
+    if (w && f) { w.hidden = false; if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src); w.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+});
+document.addEventListener('input', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const wk = currentWeek().raw.week;
+  if (el.dataset.act === 'reflect') saveReflection(wk, STATE.day, el.value);
+  else if (el.dataset.act === 'habit') saveHabitName(el.value);
+  else if (el.dataset.act === 'coat') {
+    saveCoat(el.dataset.k, el.value);
+    const p = document.getElementById('v5-coat-prev'); if (p) p.innerHTML = coatSvg(readCoat(), STATE.lang === 'en');
+  }
+});
 
 render();

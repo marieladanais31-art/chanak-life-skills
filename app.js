@@ -60,7 +60,7 @@ const STATIC_EN = {
  "🛠️ Herramientas Interactivas": "🛠️ Interactive Tools",
  "🌿 Catálogo Junior (8–13)": "🌿 Junior Catalog (8–13)",
  "🧭 Carácter · Character": "🧭 Character",
- "🌱 Seedling · Grado 8/9 (13–14 años)": "🌱 Seedling · Grade 8/9 (ages 13–14)",
+ "🌱 Foundation · Grado 8/9 (13–14 años)": "🌱 Foundation · Grade 8/9 (ages 13–14)",
  "🧭 Explorer · Grado 10 (15 años)": "🧭 Explorer · Grade 10 (age 15)",
  "🔨 Builder · Grado 11 (16 años)": "🔨 Builder · Grade 11 (age 16)",
  "🚀 Launch · Grado 12 (17 años)": "🚀 Launch · Grade 12 (age 17)",
@@ -915,7 +915,7 @@ function updateNavigationUI() {
     subLevelsBar.style.display = showSubBar ? 'flex' : 'none';
 
     const levelsMeta = [
-      { id: 'seedling', icon: '🌱', label: 'Seedling · Grado 8/9 (13–14 años)' },
+      { id: 'seedling', icon: '🌱', label: 'Foundation · Grado 8/9 (13–14 años)' },
       { id: 'explorer', icon: '🧭', label: 'Explorer · Grado 10 (15 años)' },
       { id: 'builder',  icon: '🔨', label: 'Builder · Grado 11 (16 años)' },
       { id: 'launch',   icon: '🚀', label: 'Launch · Grado 12 (17 años)' }
@@ -1644,8 +1644,8 @@ function renderJuniorCapsulesView(container) {
       </h3>
       <p style="font-size: 14px; color: var(--ink-muted); margin: 0;">
         ${isEs
-          ? 'Micro-lecciones en 4 pasos sobre identidad, hábitos y cómo tratar a los demás. Las cápsulas de secundaria llegarán cuando pases a Seedling.'
-          : 'Four-step micro-lessons on identity, habits and how to treat others. High school capsules arrive when you reach Seedling.'}
+          ? 'Micro-lecciones en 4 pasos sobre identidad, hábitos y cómo tratar a los demás. Las cápsulas de secundaria llegarán cuando pases a Foundation.'
+          : 'Four-step micro-lessons on identity, habits and how to treat others. High school capsules arrive when you reach Foundation.'}
       </p>
     </div>
 
@@ -1707,7 +1707,7 @@ function renderAudienceChooser(container) {
         <button class="audience-option" onclick="chooseAudience('highschool')">
           <span class="audience-option__icon">🎓</span>
           <b>${isEs ? 'Secundaria' : 'High School'}</b>
-          <span class="audience-option__age">${isEs ? '14 a 17 años · Seedling a Launch' : 'Ages 14–17 · Seedling to Launch'}</span>
+          <span class="audience-option__age">${isEs ? '14 a 17 años · Foundation a Launch' : 'Ages 14–17 · Foundation to Launch'}</span>
           <span class="audience-option__desc">
             ${isEs
               ? 'Currículo por niveles, Cuaderno de Vida, expediente universitario y proyectos de trimestre.'
@@ -2123,7 +2123,7 @@ function renderInteractiveTools(container) {
       <!-- Card 2: Interactive Shield Creator (Coat of Arms) -->
       <div class="reading-card" style="padding: 26px; border-top: 4px solid var(--gold);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <span class="eyebrow-tag" style="color: var(--green); margin: 0;">ENTREGABLE SEEDLING Q1</span>
+          <span class="eyebrow-tag" style="color: var(--green); margin: 0;">ENTREGABLE FOUNDATION Q1</span>
           <span class="badge" style="background: var(--paper); border: 1px solid var(--line);">Identidad</span>
         </div>
         <h3 style="font-size: 22px; color: var(--navy); margin-bottom: 6px; font-family: var(--font-display);">
@@ -2308,7 +2308,7 @@ function renderRubricaView(container) {
       </h3>
       <p style="font-size: 14px; color: #e2e8f0; margin: 0; max-width: 740px; line-height: 1.6;">
         ${isEs
-          ? 'Todos los entregables de Life Skills se evalúan con esta rúbrica de tres criterios estructurados. Es idéntica en todos los niveles (Seedling, Explorer, Launch, Catalyst) y constituye la base formal de validación del Expediente Universitario y la acreditación FLDOE #134620.'
+          ? 'Todos los entregables de Life Skills se evalúan con esta rúbrica de tres criterios estructurados. Es idéntica en todos los niveles (Foundation, Explorer, Launch, Catalyst) y constituye la base formal de validación del Expediente Universitario y la acreditación FLDOE #134620.'
           : 'All Life Skills deliverables are graded with this three-criterion structured rubric. It is identical across all levels and serves as the foundation for university transcripts and FLDOE #134620 accreditation.'}
       </p>
     </div>

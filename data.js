@@ -549,7 +549,7 @@ export const HIGH_SCHOOL_LEVELS = {
     gradeES: '2º / 3º ESO',
     age: '13–14 años (Grado 8 / 9)',
     icon: '🌱',
-    title: T('Seedling · Fundamento, Identidad & Hábitos', 'Seedling · Foundation, Identity & Habits'),
+    title: T('Foundation · Fundamento, Identidad & Hábitos', 'Foundation · Identity & Habits'),
     subtitle: T('Identidad en Cristo, Hábitos Atómicos & Primer Servicio (Grado 8/9)', 'Identity in Christ, Atomic Habits & First Service (Grade 8/9)'),
     verseKey: 'seedling',
     books: ['contrabandistaDios', 'habitos', 'ganarAmigos'],
@@ -3290,7 +3290,7 @@ export const EXPEDIENTE_CATEGORIES = [
     items: [
       {
         level: 'seedling',
-        levelLabel: 'Seedling',
+        levelLabel: 'Foundation',
         quarter: 'Q1',
         title: T('Escudo de Armas Personal', 'Personal Coat of Arms'),
         file: 'Escudo_de_Armas.[jpg|pdf]',
@@ -3298,7 +3298,7 @@ export const EXPEDIENTE_CATEGORIES = [
       },
       {
         level: 'seedling',
-        levelLabel: 'Seedling',
+        levelLabel: 'Foundation',
         quarter: 'Q1',
         title: T('Carta al yo futuro', 'Letter to Future Self'),
         file: 'Carta_yo_futuro.pdf',
@@ -3306,7 +3306,7 @@ export const EXPEDIENTE_CATEGORIES = [
       },
       {
         level: 'seedling',
-        levelLabel: 'Seedling',
+        levelLabel: 'Foundation',
         quarter: 'Q3',
         title: T('Vídeo «My Story in 2 Minutes»', 'Video "My Story in 2 Minutes"'),
         file: 'Video_My_Story_2min.mp4',
@@ -3338,7 +3338,7 @@ export const EXPEDIENTE_CATEGORIES = [
     items: [
       {
         level: 'seedling',
-        levelLabel: 'Seedling',
+        levelLabel: 'Foundation',
         quarter: 'Q2',
         title: T('Fotos del acto de servicio', 'Service Act Photos'),
         file: 'Fotos_Servicio_1..3.jpg',
@@ -3346,7 +3346,7 @@ export const EXPEDIENTE_CATEGORIES = [
       },
       {
         level: 'seedling',
-        levelLabel: 'Seedling',
+        levelLabel: 'Foundation',
         quarter: 'Q3',
         title: T('Carta de referencia externa', 'External Reference Letter'),
         file: 'Referencia_Externa.pdf',
@@ -3384,7 +3384,7 @@ export const EXPEDIENTE_CATEGORIES = [
         quarter: 'EXPEDIENTE',
         title: T('Cartas de referencia acumuladas', 'Cumulative Reference Letters'),
         file: 'Cartas_Referencia/',
-        desc: T('Se acumulan desde Seedling. Builder aporta la primera obligatoria.', 'Accumulated from Seedling onwards. Builder provides the first mandatory letter.')
+        desc: T('Se acumulan desde Foundation. Builder aporta la primera obligatoria.', 'Accumulated from Foundation onwards. Builder provides the first mandatory letter.')
       }
     ]
   },
@@ -3452,7 +3452,7 @@ export const EXPEDIENTE_CATEGORIES = [
     items: [
       {
         level: 'seedling',
-        levelLabel: 'Seedling',
+        levelLabel: 'Foundation',
         quarter: 'Q3',
         title: T('Evidencia del Proyecto BOLD', 'BOLD Project Evidence'),
         file: 'Fotos_BOLD_Project.jpg',
