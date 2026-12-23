@@ -7,6 +7,7 @@ import { DAILY_DEVOTIONALS } from './daily.js';
 import { JUNIOR_TRACKS, JUNIOR_PROJECTS } from './projects.js';
 import { JUNIOR_CAPSULES_G } from './junior_capsules_grade.js';
 import { downloadProgress, restoreFromFile } from './progress_backup.js';
+import { readExistingProgress } from './v5_progress_reader.js';
 import {
   DOMAINS_V5,
   STAGE_LABELS_V5,
@@ -210,14 +211,53 @@ function renderPanel() {
   }
 
   if (STATE.tab === 'home') {
+    const snap = readExistingProgress(localStorage);
+    const passageLine = [loc.verses, loc.definition].filter(Boolean).join(' — ');
     const story = STATE.stage === 'seeds'
       ? (en ? 'When I was taken to Babylon, I decided in my heart to obey God (Daniel 1:8). Let’s color and keep our 7 shapes today!' : 'Cuando me llevaron a Babilonia decidí obedecer a Dios (Daniel 1:8). ¡Hoy pintemos y cuidemos nuestras 7 figuras!')
       : (en ? 'When I was taken to Babylon, I purposed in my heart not to defile myself (Daniel 1:8). Follow the Treasure Map toward Christ’s character!' : 'Cuando me llevaron a Babilonia decidí en mi corazón no contaminarme (Daniel 1:8). ¡Sigue el Mapa del Tesoro hacia el carácter de Cristo!');
+
+    const actionCards = STATE.stage === 'seeds'
+      ? `
+        <div class="v5-grid-2" style="margin-bottom:16px;">
+          <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-local);">
+            <strong>🌅 ${en ? 'Today’s Opening & Pledges' : 'Apertura y Pledges de Hoy'}</strong>
+            <p style="font-size:13px;color:var(--chanak-ink-muted);margin:6px 0;">${dailyItem.title}</p>
+            <button class="v5-btn v5-btn-teal" data-goto="devotional">${en ? 'Open Devotional' : 'Abrir Devocional'}</button>
+          </div>
+          <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-life-gold);">
+            <strong>🔷 ${en ? 'My 7 Shapes & Coloring' : 'Mis 7 Figuras y Lámina'}</strong>
+            <p style="font-size:13px;color:var(--chanak-ink-muted);margin:6px 0;">${en ? 'New every morning (Lam 3:22–23 KJV)' : 'Nuevas cada mañana (Lam 3:22–23)'}</p>
+            <button class="v5-btn v5-btn-gold" data-goto="k2">${en ? 'Open K–2 Card' : 'Abrir Tarjeta K–2'}</button>
+          </div>
+        </div>`
+      : `
+        <div class="v5-grid-3" style="margin-bottom:16px;">
+          <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-life-gold);">
+            <span class="v5-badge" style="margin-bottom:6px;">${en ? 'Week' : 'Semana'} ${raw.week}</span>
+            <strong style="display:block;">🌅 ${dailyItem.title}</strong>
+            <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">${dailyItem.practice}</p>
+            <button class="v5-btn v5-btn-teal" data-goto="devotional">${en ? 'Open Devotional' : 'Ver Devocional'}</button>
+          </div>
+          <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-core-accent);">
+            <span class="v5-badge" style="margin-bottom:6px;">${en ? 'Saved Progress' : 'Avance Guardado'}</span>
+            <strong style="display:block;">${snap.doneKeys.length} ${en ? 'projects' : 'proyectos'} · ${snap.capsuleKeys.length} ${en ? 'capsules' : 'cápsulas'}</strong>
+            <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">${en ? 'Habit tracker' : 'Tracker'}: ${snap.trackerDoneCount} ${en ? 'days' : 'días'} · ${en ? 'Weekly goals' : 'Metas'}: ${snap.weeklyGoals.length}</p>
+            <button class="v5-btn v5-btn-outline" data-goto="tracks">${en ? 'Go to Tracks' : 'Ir a Tracks'}</button>
+          </div>
+          <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-life-violet);">
+            <span class="v5-badge" style="margin-bottom:6px;">ChanakCoins · §6.6</span>
+            <strong style="display:block;">${en ? 'How to Earn More' : 'Cómo ganar más'}</strong>
+            <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">+50 (≥80%) · +100 (≥98%) · +100 ${en ? 'trait' : 'rasgo'} · +20–40 ${en ? 'capsule' : 'cápsula'}</p>
+            <button class="v5-btn v5-btn-gold" data-goto="map">${en ? 'Treasure Map →' : 'Mapa del Tesoro →'}</button>
+          </div>
+        </div>`;
+
     return `
       <div class="v5-hero">
         <div>
           <span class="v5-badge" style="background:rgba(255,255,255,0.22);color:#fff;margin-bottom:8px;">${domain.code} · ${en ? domain.en : domain.es} · ${en ? 'Week' : 'Semana'} ${raw.week}</span>
-          <h1 style="font-size:clamp(24px,4vw,34px);margin-bottom:6px;">${en ? loc.trait : loc.trait}</h1>
+          <h1 style="font-size:clamp(24px,4vw,34px);margin-bottom:6px;">${loc.trait || ''}</h1>
           <p style="font-size:13.5px;opacity:0.92;margin-bottom:10px;">${story}</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="v5-btn v5-btn-gold" id="v5-speak-story">🔊 ${en ? 'Hear Daniel' : 'Escuchar a Daniel'}</button>
@@ -226,12 +266,14 @@ function renderPanel() {
         </div>
         <div class="v5-mascot">${mascotImgHtml(STATE.stage)}</div>
       </div>
+      ${passageLine ? `
       <div class="v5-card">
         <div class="chanak-verse-kjv">
-          <span class="chanak-verse-kjv__ref">${en ? 'Weekly Passage & Trait' : 'Pasaje y Rasgo Semanal'} · ${loc.passage}</span>
-          ${loc.versiculo} — ${loc.definicion}
+          <span class="chanak-verse-kjv__ref">${en ? 'Weekly Passage & Trait' : 'Pasaje y Rasgo Semanal'}${loc.passage ? ` · ${loc.passage}` : ''}</span>
+          ${passageLine}
         </div>
-      </div>`;
+      </div>` : ''}
+      ${actionCards}`;
   }
 
   if (STATE.tab === 'devotional') {
@@ -358,28 +400,51 @@ function renderPanel() {
   if (STATE.tab === 'book') {
     return `
       <div class="v5-card">
-        <span class="v5-badge">${domain.code} · ${loc.trait}</span>
+        <span class="v5-badge">${domain.code}${loc.trait ? ` · ${loc.trait}` : ''}</span>
         <h2 style="font-size:23px;margin:8px 0 12px;">${en ? 'Domain Book: Know & Practice' : 'Libro de Dominio: Conocer y Practicar'}</h2>
         <div class="v5-grid-2">
           <div class="v5-card" style="margin-bottom:0;background:var(--chanak-bg);">
             <h4>${en ? '1. Know (Christ → Daniel)' : '1. Conocer (Cristo → Daniel)'}</h4>
-            <p style="font-size:13.5px;margin-top:6px;">${loc.definicion}</p>
-            <p style="font-size:12.5px;color:var(--chanak-life-gold);margin-top:6px;font-weight:700;">${loc.versiculo}</p>
+            ${loc.definition ? `<p style="font-size:13.5px;margin-top:6px;">${loc.definition}</p>` : ''}
+            ${loc.verses ? `<p style="font-size:12.5px;color:var(--chanak-life-gold);margin-top:6px;font-weight:700;">${loc.verses}</p>` : ''}
           </div>
           <div class="v5-card" style="margin-bottom:0;background:var(--chanak-bg);">
             <h4>${en ? '2. Practice' : '2. Practicar'}</h4>
-            <p style="font-size:13.5px;margin-top:6px;">${dailyItem.practice}</p>
+            <p style="font-size:13.5px;margin-top:6px;">${dailyItem.practice || ''}</p>
           </div>
         </div>
       </div>`;
   }
 
-  // tools
+  // tools (READ-ONLY summary of saved progress + absolute /index.html link to existing RIASEC test)
+  const snap = readExistingProgress(localStorage);
   return `
     <div class="v5-card">
       <h2 style="font-size:22px;margin-bottom:6px;">${en ? 'Tools & Existing Vocational Test' : 'Herramientas y Test Vocacional Existente'}</h2>
-      <p style="font-size:13.5px;color:var(--chanak-ink-muted);margin-bottom:12px;">${en ? 'The existing Vocational / Gifts Test, Coat of Arms, and 21-day Habit Tracker are preserved intact without altering any localStorage keys.' : 'El Test Vocacional / de Dones existente, el Escudo de Armas y el Tracker de 21 días se conservan intactos sin alterar claves de localStorage.'}</p>
-      <a class="v5-btn v5-btn-gold" href="?classic=1&view=herramientas">🧭 ${en ? 'Open Existing Vocational Test →' : 'Abrir Test Vocacional Existente →'}</a>
+      <p style="font-size:13.5px;color:var(--chanak-ink-muted);margin-bottom:12px;">${en ? 'Read-only view of your saved progress. No localStorage keys are renamed or modified.' : 'Vista de solo lectura de tu avance guardado. Ninguna clave de localStorage se renombra ni modifica.'}</p>
+      <div class="v5-grid-2" style="margin-bottom:12px;">
+        <div class="v5-card" style="margin-bottom:0;background:var(--chanak-bg);">
+          <strong>🛡️ ${en ? 'Coat of Arms (saved)' : 'Escudo de Armas (guardado)'}</strong>
+          <div style="font-size:12.5px;margin-top:6px;">
+            ${snap.coat.fe ? `<div><strong>Fe:</strong> ${snap.coat.fe}</div>` : ''}
+            ${snap.coat.raices ? `<div><strong>Raíces:</strong> ${snap.coat.raices}</div>` : ''}
+            ${snap.coat.talentos ? `<div><strong>Talentos:</strong> ${snap.coat.talentos}</div>` : ''}
+            ${snap.coat.sueno ? `<div><strong>Sueño:</strong> ${snap.coat.sueno}</div>` : ''}
+            ${!snap.coat.fe && !snap.coat.raices && !snap.coat.talentos && !snap.coat.sueno ? `<div style="color:var(--chanak-ink-muted);">${en ? 'No saved Coat of Arms yet.' : 'Aún sin escudo guardado.'}</div>` : ''}
+          </div>
+        </div>
+        <div class="v5-card" style="margin-bottom:0;background:var(--chanak-bg);">
+          <strong>📊 ${en ? 'Progress & RIASEC (read-only)' : 'Progreso y Test Vocacional (solo lectura)'}</strong>
+          <div style="font-size:12.5px;margin-top:6px;">
+            <div>${en ? 'Habit tracker' : 'Tracker 21 días'}: <strong>${snap.trackerDoneCount}</strong>${snap.habitName ? ` · ${snap.habitName}` : ''}</div>
+            <div>${en ? 'Completed projects' : 'Proyectos hechos'}: <strong>${snap.doneKeys.length}</strong></div>
+            <div>${en ? 'Completed capsules' : 'Cápsulas hechas'}: <strong>${snap.capsuleKeys.length}</strong></div>
+            <div>${en ? 'Weekly goals' : 'Metas semanales'}: <strong>${snap.weeklyGoals.length}</strong></div>
+            <div>${en ? 'RIASEC answers' : 'Respuestas RIASEC'}: <strong>${snap.riasecAnswersCount}</strong>${snap.riasecResult?.code ? ` · <strong>${snap.riasecResult.code}</strong>` : ''}</div>
+          </div>
+        </div>
+      </div>
+      <a class="v5-btn v5-btn-gold" href="/index.html?view=herramientas">🧭 ${en ? 'Open Existing Vocational Test →' : 'Abrir Test Vocacional Existente →'}</a>
     </div>`;
 }
 
@@ -429,7 +494,7 @@ function render() {
         </label>
         <button class="v5-drawer-item" id="v5-backup-save"><span>💾 ${en ? 'Save progress backup (JSON)' : 'Guardar respaldo (JSON)'}</span><span>↓</span></button>
         <label class="v5-drawer-item" style="cursor:pointer;"><span>📂 ${en ? 'Restore backup (JSON)' : 'Restaurar respaldo (JSON)'}</span><span>↑</span><input id="v5-backup-load" type="file" accept="application/json,.json" style="display:none;" /></label>
-        <a class="v5-drawer-item" href="?classic=1" style="text-decoration:none;"><span>↩ ${en ? 'Open Classic View' : 'Abrir Vista Clásica'}</span><span>→</span></a>
+        <a class="v5-drawer-item" href="/index.html" style="text-decoration:none;"><span>↩ ${en ? 'Open Classic View' : 'Abrir Vista Clásica'}</span><span>→</span></a>
       </div>
     </div>
 
@@ -471,7 +536,7 @@ function render() {
 
   const { loc } = currentWeek();
   const dailyItem = (DAILY_DEVOTIONALS[String(currentWeek().raw.week)] || DAILY_DEVOTIONALS['1'])[STATE.day][STATE.lang];
-  document.getElementById('v5-speak-story')?.addEventListener('click', () => speakText(loc.definicion));
+  document.getElementById('v5-speak-story')?.addEventListener('click', () => speakText(loc.definition || loc.trait || ''));
   document.getElementById('v5-speak-flag')?.addEventListener('click', () => speakText(STATE.lang === 'en' ? PLEDGES_V5.flag.en : PLEDGES_V5.flag.es));
   document.getElementById('v5-speak-bible')?.addEventListener('click', () => speakText(STATE.lang === 'en' ? PLEDGES_V5.bible.en : PLEDGES_V5.bible.es));
   document.getElementById('v5-speak-daily')?.addEventListener('click', () => speakText(`${dailyItem.title}. ${dailyItem.text} ${dailyItem.practice}`));

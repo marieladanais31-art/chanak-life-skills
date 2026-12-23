@@ -331,10 +331,13 @@
   .v5-shapes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* Mobile (360px) */
+/* Mobile (360px) — never truncate header title */
 @media (max-width: 480px) {
-  .v5-brand-copy span { display: none; }
-  .v5-header-bar { padding: 9px 12px; }
+  .v5-header-bar { padding: 9px 10px; flex-wrap: wrap; row-gap: 6px; }
+  .v5-brand { flex: 1 1 100%; }
+  .v5-brand-copy strong { white-space: normal; overflow: visible; text-overflow: clip; font-size: 13.5px; line-height: 1.2; }
+  .v5-brand-copy span { display: block; font-size: 10.5px; }
+  .v5-header-right { margin-left: auto; }
   .v5-main { padding: 14px 12px 48px; }
   .v5-card, .v5-hero { padding: 15px; }
   .v5-mascot { width: 150px; height: 150px; }
