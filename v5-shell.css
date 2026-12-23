@@ -456,3 +456,33 @@
 .v5-habit-day { aspect-ratio: auto; height: 48px; }
 .v5-reflect, .v5-input { box-sizing: border-box; }
 .v5-habit-grid { max-width: 640px; }
+
+/* ---------- Encabezado de marca (más grande y con identidad) ---------- */
+.v5-header { background: linear-gradient(135deg, #1F3A5F 0%, #16304F 60%, #1B3F6B 100%); border-bottom: 4px solid #F5C451; backdrop-filter: none; box-shadow: 0 6px 18px rgba(15,30,55,.25); }
+.v5-header-bar { padding: 16px 20px; gap: 16px; }
+.v5-brand { gap: 16px; color: #fff; }
+.v5-brand img { height: 64px; padding: 7px 10px; background: #fff; border-radius: 16px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.v5-brand-copy strong { font-size: 27px; line-height: 1.15; color: #fff; white-space: normal; overflow: visible; text-overflow: clip; letter-spacing: .1px; }
+.v5-hdr-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; white-space: normal; }
+.v5-hdr-pills b { font-size: 13.5px; font-weight: 800; padding: 5px 12px; border-radius: 999px; }
+.v5-stage-pill { background: #F5C451; color: #1B2A41; }
+.v5-week-pill { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.v5-lang-pill { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); }
+.v5-lang-pill button { color: #fff; font-size: 15px; padding: 10px 16px; }
+.v5-lang-pill button.is-active { background: #F5C451; color: #1B2A41; }
+.v5-coin-pill { font-size: 15px; padding: 10px 16px; background: rgba(245,196,81,.2); border-color: #F5C451; color: #FFE9A8; }
+.v5-menu-btn { width: 48px; height: 48px; font-size: 20px; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: #fff; }
+.v5-header-right { gap: 10px; }
+@media (max-width: 820px) {
+  .v5-header-bar { padding: 12px 12px; }
+  .v5-brand img { height: 46px; padding: 5px 7px; border-radius: 12px; }
+  .v5-brand-copy strong { font-size: 17px; }
+  .v5-hdr-pills b { font-size: 11.5px; padding: 4px 9px; }
+  .v5-lang-pill button { font-size: 13px; padding: 8px 12px; }
+  .v5-coin-pill { font-size: 13px; padding: 8px 12px; }
+  .v5-menu-btn { width: 42px; height: 42px; }
+}
+.v5-coin-pill.is-offline { color: #FFE9A8; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.4); }
+.v5-brand-copy { flex: 1; min-width: 0; }
+.v5-hdr-pills b { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 820px) { .v5-brand { overflow: hidden; } .v5-hdr-pills b { font-size: 11px; } }

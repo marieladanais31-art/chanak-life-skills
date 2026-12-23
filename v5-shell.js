@@ -506,7 +506,7 @@ function render() {
           <img src="logo-chanak.png" alt="Chanak International Academy" />
           <div class="v5-brand-copy">
             <strong>${en ? 'Life Skills, Character & Leadership' : 'Habilidades para la Vida, Carácter y Liderazgo'}</strong>
-            <span>${STATE.stage === 'dual_diploma' ? 'G9–G12 · Dual Diploma' : (en ? STAGE_LABELS_V5[STATE.stage].en : STAGE_LABELS_V5[STATE.stage].es)}</span>
+            <span class="v5-hdr-pills"><b class="v5-stage-pill">${STATE.stage === 'dual_diploma' ? 'G9–G12 · Dual Diploma' : (en ? STAGE_LABELS_V5[STATE.stage].en : STAGE_LABELS_V5[STATE.stage].es)}</b><b class="v5-week-pill">${en ? 'Week' : 'Semana'} ${currentWeek().raw.week} · ${currentWeek().loc.trait} · ${currentWeek().domain.code}</b></span>
           </div>
         </a>
         <div class="v5-header-right">
