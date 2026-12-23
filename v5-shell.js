@@ -78,6 +78,41 @@ function readOnlyCoinsLabel() {
   return saved !== null && !Number.isNaN(Number(saved)) ? `${parseInt(saved, 10)}` : (STATE.lang === 'en' ? 'Synced' : 'SIS');
 }
 
+function refChips(text) {
+  return String(text || '').split(/;\s*/).map((t) => t.trim()).filter(Boolean)
+    .map((t) => `<span class="v5-ref">${t}</span>`).join('');
+}
+
+function weekCardHtml(raw, loc, domain, en) {
+  const monthly = [loc.month, loc.monthlyTheme].filter(Boolean).join(' · ');
+  return `
+      <div class="v5-card v5-week">
+        <span class="v5-badge">${en ? 'Trait of the week' : 'Rasgo de la semana'} · ${en ? 'Week' : 'Semana'} ${raw.week}</span>
+        <h2 class="v5-week__trait">${loc.trait || ''}</h2>
+        ${loc.definition ? `<p class="v5-week__def">${loc.definition}</p>` : ''}
+        <div class="v5-week__cols">
+          ${loc.verses ? `<div><span class="v5-week__label">📖 ${en ? 'Verses for this trait' : 'Versículos de este rasgo'}</span><div class="v5-refs">${refChips(loc.verses)}</div></div>` : ''}
+          ${loc.passage ? `<div><span class="v5-week__label">🗓️ ${en ? 'Passage of the month' : 'Pasaje del mes'}${monthly ? ` · ${monthly}` : ''}</span><div class="v5-refs">${refChips(loc.passage)}</div></div>` : ''}
+        </div>
+      </div>`;
+}
+
+function coinsStripHtml(en) {
+  const tiles = [
+    ['+50', en ? 'Score ≥ 80%' : 'Nota ≥ 80%'],
+    ['+100', en ? 'Score ≥ 98%' : 'Nota ≥ 98%'],
+    ['+100', en ? 'Weekly trait' : 'Rasgo semanal'],
+    ['+20–40', en ? 'Junior capsule' : 'Cápsula Junior'],
+    ['+25', en ? 'Habit streak' : 'Racha de hábito'],
+  ];
+  return `
+      <div class="v5-card v5-coins-strip">
+        <span class="v5-week__label">🪙 ChanakCoins · ${en ? 'how to earn more' : 'cómo ganar más'}</span>
+        <div class="v5-coins-tiles">${tiles.map(([n, t]) => `<div class="v5-coin-tile"><strong>${n}</strong><span>${t}</span></div>`).join('')}</div>
+        <p class="v5-note">${en ? 'Coins are recorded officially in the school system (SIS). Junior coins wait for family approval.' : 'Los coins se registran oficialmente en el sistema del colegio (SIS). Los coins Junior esperan la aprobación de la familia.'}</p>
+      </div>`;
+}
+
 function pickMaleVoice(langCode) {
   const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
   const prefix = langCode.startsWith('en') ? 'en' : 'es';
@@ -212,7 +247,6 @@ function renderPanel() {
 
   if (STATE.tab === 'home') {
     const snap = readExistingProgress(localStorage);
-    const passageLine = [loc.verses, loc.definition].filter(Boolean).join(' — ');
     const story = STATE.stage === 'seeds'
       ? (en ? 'When I was taken to Babylon, I decided in my heart to obey God (Daniel 1:8). Let’s color and keep our 7 shapes today!' : 'Cuando me llevaron a Babilonia decidí obedecer a Dios (Daniel 1:8). ¡Hoy pintemos y cuidemos nuestras 7 figuras!')
       : (en ? 'When I was taken to Babylon, I purposed in my heart not to defile myself (Daniel 1:8). Follow the Treasure Map toward Christ’s character!' : 'Cuando me llevaron a Babilonia decidí en mi corazón no contaminarme (Daniel 1:8). ¡Sigue el Mapa del Tesoro hacia el carácter de Cristo!');
@@ -243,6 +277,7 @@ function renderPanel() {
             <span class="v5-badge" style="margin-bottom:6px;">${en ? 'Saved Progress' : 'Avance Guardado'}</span>
             <strong style="display:block;">${snap.doneKeys.length} ${en ? 'projects' : 'proyectos'} · ${snap.capsuleKeys.length} ${en ? 'capsules' : 'cápsulas'}</strong>
             <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">${en ? 'Habit tracker' : 'Tracker'}: ${snap.trackerDoneCount} ${en ? 'days' : 'días'} · ${en ? 'Weekly goals' : 'Metas'}: ${snap.weeklyGoals.length}</p>
+            ${snap.savedCoins !== null ? `<p style="font-size:12px;color:var(--chanak-ink-muted);margin:0 0 8px;">🪙 ${snap.savedCoins} ${en ? 'coins saved on this device (official balance is kept by the SIS)' : 'coins guardados en este equipo (el saldo oficial lo lleva el SIS)'}</p>` : ''}
             <button class="v5-btn v5-btn-outline" data-goto="tracks">${en ? 'Go to Tracks' : 'Ir a Tracks'}</button>
           </div>
           <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-life-violet);">
@@ -266,14 +301,9 @@ function renderPanel() {
         </div>
         <div class="v5-mascot">${mascotImgHtml(STATE.stage)}</div>
       </div>
-      ${passageLine ? `
-      <div class="v5-card">
-        <div class="chanak-verse-kjv">
-          <span class="chanak-verse-kjv__ref">${en ? 'Weekly Passage & Trait' : 'Pasaje y Rasgo Semanal'}${loc.passage ? ` · ${loc.passage}` : ''}</span>
-          ${passageLine}
-        </div>
-      </div>` : ''}
-      ${actionCards}`;
+      ${weekCardHtml(raw, loc, domain, en)}
+      ${actionCards}
+      ${STATE.stage === 'seeds' ? '' : coinsStripHtml(en)}`;
   }
 
   if (STATE.tab === 'devotional') {
