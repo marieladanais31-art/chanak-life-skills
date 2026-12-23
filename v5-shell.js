@@ -54,6 +54,16 @@ const STATE = {
   ],
 };
 
+function mascotFor(stage) {
+  if (stage === 'seeds') return 'assets/daniel-kids.jpg';
+  if (stage === 'sprouts' || stage === 'pathfinders') return 'assets/daniel-mid.jpg';
+  return 'assets/daniel-mascot.jpg';
+}
+
+function mascotImgHtml(stage) {
+  return `<img src="${mascotFor(stage)}" onerror="this.onerror=null;this.src='assets/daniel-mascot.jpg';" alt="Daniel Chanak Mascot" />`;
+}
+
 function currentWeek() {
   const raw = getCurrentAgendaWeek(new Date()) || AGENDA_2026_2027[0];
   return { raw, loc: localizeWeek(raw, STATE.lang), domain: domainForCluster(raw.cluster) };
@@ -195,7 +205,7 @@ function renderPanel() {
           <p style="font-size:14px;opacity:0.92;margin-bottom:14px;">${en ? 'Dual Diploma (including Grade 8) and Grades 9–12 work directly in the Dual Diploma LMS without duplicating content here. Off-Campus Grade 8 without Dual stays in Pathfinders.' : 'Dual Diploma (incluido 8.º) y los grados 9.º–12.º trabajan directamente en el LMS de Dual Diploma, sin duplicar contenido aquí. Off-Campus 8.º sin Dual permanece en Pathfinders.'}</p>
           <a class="v5-btn v5-btn-gold" href="${dualDiplomaUrl(STATE.lang)}" target="_blank" rel="noopener noreferrer">${en ? 'Continue in Dual Diploma Life Skills →' : 'Continuar en Life Skills de Dual Diploma →'}</a>
         </div>
-        <div class="v5-mascot"><img src="assets/daniel-mascot.jpg" alt="Daniel Chanak Mascot" /></div>
+        <div class="v5-mascot">${mascotImgHtml(STATE.stage)}</div>
       </div>`;
   }
 
@@ -214,7 +224,7 @@ function renderPanel() {
             <button class="v5-btn v5-btn-teal" data-goto="${STATE.stage === 'seeds' ? 'k2' : 'map'}">${STATE.stage === 'seeds' ? (en ? 'Open K–2 Card' : 'Abrir Tarjeta K–2') : (en ? 'Open Treasure Map' : 'Abrir Mapa del Tesoro')}</button>
           </div>
         </div>
-        <div class="v5-mascot"><img src="assets/daniel-mascot.jpg" alt="Daniel Chanak Mascot" /></div>
+        <div class="v5-mascot">${mascotImgHtml(STATE.stage)}</div>
       </div>
       <div class="v5-card">
         <div class="chanak-verse-kjv">
