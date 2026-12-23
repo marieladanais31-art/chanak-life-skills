@@ -11,6 +11,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="chanak-seal.png">
   <link rel="stylesheet" href="index.css">
+  <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');</script>
+  <style>
+    /* Modo incrustado (solo con ?embed=1): oculta el marco para mostrarse dentro de la vista v5. No afecta a la vista normal. */
+    .is-embed .top-header, .is-embed .hero-banner, .is-embed #student-meet-banner, .is-embed #mentor-global-banner,
+    .is-embed #stage-tabs-bar, .is-embed footer { display: none !important; }
+    .is-embed body { background: transparent; }
+    .is-embed .main-wrap { padding-top: 0; margin-top: 0; }
+  </style>
 </head>
 <body>
 
