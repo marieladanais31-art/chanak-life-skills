@@ -23,7 +23,7 @@ export const GUIDE_V5 = {
   },
   tools: {
     icon: '🛠️',
-    es: { t: 'Herramientas', what: 'Tracker de hábitos de 21 días, Escudo de Armas personal y Test Vocacional.', why: 'Te ayudan a conocerte: tu hábito, tu identidad y tu llamado.', how: 'Lo que guardas queda en tu avance y puedes mostrárselo a tu mentor.' },
+    es: { t: 'Herramientas', what: 'Tracker de hábito de 21 días, Escudo de Armas (se dibuja con tus respuestas) y Test Vocacional.', why: 'Te ayudan a conocerte: tu hábito, tu identidad y tu llamado.', how: 'Lo que guardas queda en tu avance y puedes mostrárselo a tu mentor.' },
     en: { t: 'Tools', what: '21-day habit tracker, personal Coat of Arms and Vocational Test.', why: 'They help you know yourself: your habit, your identity and your calling.', how: 'What you save stays in your progress and you can show it to your mentor.' },
   },
   k2: {
