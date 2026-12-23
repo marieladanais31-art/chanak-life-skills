@@ -78,6 +78,36 @@ function readOnlyCoinsLabel() {
   return saved !== null && !Number.isNaN(Number(saved)) ? `${parseInt(saved, 10)}` : (STATE.lang === 'en' ? 'Synced' : 'SIS');
 }
 
+function frameSrc(view) {
+  const q = new URLSearchParams(window.location.search);
+  q.set('view', view);
+  q.set('embed', '1');
+  q.set('lang', STATE.lang);
+  if (!q.get('audience') && !q.get('mode')) q.set('audience', 'junior');
+  return `/index.html?${q.toString()}`;
+}
+
+function liveClassHtml(en) {
+  const g = parseInt((String(params.get('grade') || '').match(/\d+/) || [])[0], 10);
+  const c = String(params.get('country') || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const spain = !c || c === 'es' || c === 'espana' || c === 'spain';
+  const primaryEs = Number.isFinite(g) && g >= 4 && g <= 6 && spain;
+  const chips = primaryEs
+    ? `<span class="v5-chip">${en ? 'Wednesday' : 'Miércoles'} 12:00–13:00 · 🇬🇧 English · ${en ? 'Spain time' : 'hora de España'}</span>`
+    : `<span class="v5-chip">${en ? 'Tuesday' : 'Martes'} 16:00–17:00 · 🇬🇧 English Academic &amp; Oral Defense</span><span class="v5-chip">${en ? 'Thursday' : 'Jueves'} 18:00–19:00 · ★ Life Skills &amp; Leadership Studio</span>`;
+  const note = primaryEs ? (en ? 'Life Skills is done in this app at your own pace.' : 'Life Skills se trabaja en esta app, a tu ritmo, sin clase virtual.') : (en ? 'Join your weekly sessions with your mentor.' : 'Conéctate a tus sesiones semanales con tu mentora.');
+  return `
+      <div class="v5-card v5-live">
+        <div>
+          <span class="v5-badge" style="background:#FEE2E2;color:#B91C1C;">🔴 ${en ? 'LIVE VIRTUAL CLASSROOM' : 'AULA VIRTUAL EN VIVO'}</span>
+          <h3 style="margin:8px 0 4px;">${primaryEs ? (en ? 'Live English class · Google Meet' : 'Clase de inglés en vivo · Google Meet') : (en ? 'Official virtual classes · Google Meet' : 'Clases virtuales oficiales · Google Meet')}</h3>
+          <p style="font-size:13px;color:var(--chanak-ink-muted);margin:0 0 8px;">${note}</p>
+          <div class="v5-chips">${chips}</div>
+        </div>
+        <a class="v5-btn v5-btn-teal" href="https://meet.google.com/gye-nzqs-gdd" target="_blank" rel="noopener noreferrer">📹 ${en ? 'Join the Virtual Class (Meet) ↗' : 'Unirme a Clase Virtual (Meet) ↗'}</a>
+      </div>`;
+}
+
 function refChips(text) {
   return String(text || '').split(/;\s*/).map((t) => t.trim()).filter(Boolean)
     .map((t) => `<span class="v5-ref">${t}</span>`).join('');
@@ -217,6 +247,7 @@ function visibleTabs() {
   }
   return [
     { id: 'home', label: en ? '⭐ Today' : '⭐ Hoy' },
+    { id: 'path', label: en ? '🧭 Learning Path' : '🧭 Ruta de aprendizaje' },
     { id: 'devotional', label: en ? '🌅 Opening & Devotional' : '🌅 Apertura y Devocional' },
     { id: 'map', label: en ? '🗺️ Treasure Map' : '🗺️ Mapa del Tesoro' },
     { id: 'tracks', label: en ? '🏝️ Junior Tracks (10)' : '🏝️ Tracks Junior (10)' },
@@ -301,9 +332,18 @@ function renderPanel() {
         </div>
         <div class="v5-mascot">${mascotImgHtml(STATE.stage)}</div>
       </div>
+      ${liveClassHtml(en)}
       ${weekCardHtml(raw, loc, domain, en)}
       ${actionCards}
       ${STATE.stage === 'seeds' ? '' : coinsStripHtml(en)}`;
+  }
+
+  if (STATE.tab === 'path') {
+    return `
+    <div class="v5-card">
+      <h2 style="font-size:22px;margin-bottom:6px;">${en ? 'Learning Path' : 'Ruta de aprendizaje'}</h2>
+      <iframe id="v5-tools-frame" class="v5-tools-frame" title="${en ? 'Learning Path' : 'Ruta de aprendizaje'}" src="${frameSrc('juniors')}"></iframe>
+    </div>`;
   }
 
   if (STATE.tab === 'devotional') {
@@ -452,7 +492,7 @@ function renderPanel() {
     <div class="v5-card">
       <h2 style="font-size:22px;margin-bottom:6px;">${en ? 'Interactive Tools' : 'Herramientas Interactivas'}</h2>
       <p style="font-size:13.5px;color:var(--chanak-ink-muted);margin-bottom:12px;">${en ? 'Read-only view of your saved progress. No localStorage keys are renamed or modified.' : 'Vista de solo lectura de tu avance guardado. Ninguna clave de localStorage se renombra ni modifica.'}</p>
-      <iframe id="v5-tools-frame" class="v5-tools-frame" title="${en ? 'Interactive Tools' : 'Herramientas Interactivas'}" src="/index.html?view=herramientas&embed=1&lang=${en ? 'en' : 'es'}${params.get('grade') ? `&grade=${encodeURIComponent(params.get('grade'))}` : ''}"></iframe>
+      <iframe id="v5-tools-frame" class="v5-tools-frame" title="${en ? 'Interactive Tools' : 'Herramientas Interactivas'}" src="${frameSrc('herramientas')}"></iframe>
     </div>`;
 }
 
