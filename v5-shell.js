@@ -118,13 +118,13 @@ function pickMaleVoice(langCode) {
   const prefix = langCode.startsWith('en') ? 'en' : 'es';
   const preferred = prefix === 'en'
     ? ['daniel', 'alex', 'fred', 'aaron', 'david', 'mark', 'matthew', 'george', 'oliver', 'ryan', 'male']
-    : ['jorge', 'diego', 'juan', 'carlos', 'pablo', 'alvaro', 'álvaro', 'enrique', 'raul', 'raúl', 'male'];
+    : ['jorge', 'diego', 'juan', 'carlos', 'pablo', 'alvaro', 'álvaro', 'enrique', 'raul', 'raúl', 'eddy', 'reed', 'rocko', 'male'];
   const matching = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefix));
   for (const name of preferred) {
     const found = matching.find((v) => v.name.toLowerCase().includes(name));
     if (found) return found;
   }
-  return matching[0] || null;
+  return null; // sin voz masculina disponible: no usar una voz femenina por defecto
 }
 
 function speakText(text) {
@@ -136,7 +136,7 @@ function speakText(text) {
     u.lang = lc;
     const voice = pickMaleVoice(lc);
     if (voice) u.voice = voice;
-    u.pitch = 0.92;
+    u.pitch = voice ? 0.92 : 0.7; // sin voz masculina: tono grave como mejor aproximación
     u.rate = 0.98;
     window.speechSynthesis.speak(u);
   } catch { /* graceful fallback */ }
@@ -450,32 +450,22 @@ function renderPanel() {
   const snap = readExistingProgress(localStorage);
   return `
     <div class="v5-card">
-      <h2 style="font-size:22px;margin-bottom:6px;">${en ? 'Tools & Existing Vocational Test' : 'Herramientas y Test Vocacional Existente'}</h2>
+      <h2 style="font-size:22px;margin-bottom:6px;">${en ? 'Interactive Tools' : 'Herramientas Interactivas'}</h2>
       <p style="font-size:13.5px;color:var(--chanak-ink-muted);margin-bottom:12px;">${en ? 'Read-only view of your saved progress. No localStorage keys are renamed or modified.' : 'Vista de solo lectura de tu avance guardado. Ninguna clave de localStorage se renombra ni modifica.'}</p>
-      <div class="v5-grid-2" style="margin-bottom:12px;">
-        <div class="v5-card" style="margin-bottom:0;background:var(--chanak-bg);">
-          <strong>🛡️ ${en ? 'Coat of Arms (saved)' : 'Escudo de Armas (guardado)'}</strong>
-          <div style="font-size:12.5px;margin-top:6px;">
-            ${snap.coat.fe ? `<div><strong>Fe:</strong> ${snap.coat.fe}</div>` : ''}
-            ${snap.coat.raices ? `<div><strong>Raíces:</strong> ${snap.coat.raices}</div>` : ''}
-            ${snap.coat.talentos ? `<div><strong>Talentos:</strong> ${snap.coat.talentos}</div>` : ''}
-            ${snap.coat.sueno ? `<div><strong>Sueño:</strong> ${snap.coat.sueno}</div>` : ''}
-            ${!snap.coat.fe && !snap.coat.raices && !snap.coat.talentos && !snap.coat.sueno ? `<div style="color:var(--chanak-ink-muted);">${en ? 'No saved Coat of Arms yet.' : 'Aún sin escudo guardado.'}</div>` : ''}
-          </div>
-        </div>
-        <div class="v5-card" style="margin-bottom:0;background:var(--chanak-bg);">
-          <strong>📊 ${en ? 'Progress & RIASEC (read-only)' : 'Progreso y Test Vocacional (solo lectura)'}</strong>
-          <div style="font-size:12.5px;margin-top:6px;">
-            <div>${en ? 'Habit tracker' : 'Tracker 21 días'}: <strong>${snap.trackerDoneCount}</strong>${snap.habitName ? ` · ${snap.habitName}` : ''}</div>
-            <div>${en ? 'Completed projects' : 'Proyectos hechos'}: <strong>${snap.doneKeys.length}</strong></div>
-            <div>${en ? 'Completed capsules' : 'Cápsulas hechas'}: <strong>${snap.capsuleKeys.length}</strong></div>
-            <div>${en ? 'Weekly goals' : 'Metas semanales'}: <strong>${snap.weeklyGoals.length}</strong></div>
-            <div>${en ? 'RIASEC answers' : 'Respuestas RIASEC'}: <strong>${snap.riasecAnswersCount}</strong>${snap.riasecResult?.code ? ` · <strong>${snap.riasecResult.code}</strong>` : ''}</div>
-          </div>
-        </div>
-      </div>
-      <a class="v5-btn v5-btn-gold" href="/index.html?view=herramientas">🧭 ${en ? 'Open Existing Vocational Test →' : 'Abrir Test Vocacional Existente →'}</a>
+      <iframe id="v5-tools-frame" class="v5-tools-frame" title="${en ? 'Interactive Tools' : 'Herramientas Interactivas'}" src="/index.html?view=herramientas&embed=1&lang=${en ? 'en' : 'es'}${params.get('grade') ? `&grade=${encodeURIComponent(params.get('grade'))}` : ''}"></iframe>
     </div>`;
+}
+
+function fitToolsFrame() {
+  const f = document.getElementById('v5-tools-frame');
+  if (!f) return;
+  const resize = () => {
+    try {
+      const d = f.contentDocument;
+      if (d && d.body) f.style.height = Math.max(520, d.documentElement.scrollHeight + 8) + 'px';
+    } catch (e) { /* mismo origen; si falla, queda la altura mínima */ }
+  };
+  f.addEventListener('load', () => { resize(); const t = setInterval(() => { if (!document.body.contains(f)) clearInterval(t); else resize(); }, 800); });
 }
 
 function render() {
@@ -566,6 +556,7 @@ function render() {
 
   const { loc } = currentWeek();
   const dailyItem = (DAILY_DEVOTIONALS[String(currentWeek().raw.week)] || DAILY_DEVOTIONALS['1'])[STATE.day][STATE.lang];
+  fitToolsFrame();
   document.getElementById('v5-speak-story')?.addEventListener('click', () => speakText(loc.definition || loc.trait || ''));
   document.getElementById('v5-speak-flag')?.addEventListener('click', () => speakText(STATE.lang === 'en' ? PLEDGES_V5.flag.en : PLEDGES_V5.flag.es));
   document.getElementById('v5-speak-bible')?.addEventListener('click', () => speakText(STATE.lang === 'en' ? PLEDGES_V5.bible.en : PLEDGES_V5.bible.es));
