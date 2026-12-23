@@ -3470,7 +3470,7 @@ function renderJuniorsStage(container) {
   const lvl = JK_LEVELS[lvlIdx];
   const toNext = lvlIdx >= JK_LEVELS.length - 1 ? 8 : 8 - (done.length % 8);
   const xpPct = lvlIdx >= JK_LEVELS.length - 1 ? 100 : Math.round(((done.length % 8) / 8) * 100);
-  let avIdx = 0; try { avIdx = Number(localStorage.getItem('chanak_junior_avatar') || 0) % JK_AVATARS.length; } catch (e) { /* */ }
+  let avIdx = 0; let avChosen = false; try { const _av = localStorage.getItem('chanak_junior_avatar'); avChosen = _av !== null; avIdx = Number(_av || 0) % JK_AVATARS.length; } catch (e) { /* */ }
   const name = state.studentName ? decodeURIComponent(state.studentName).split(' ')[0] : (isEs ? 'Explorador' : 'Explorer');
   const filter = state.juniorsFilter;
 
@@ -3510,7 +3510,7 @@ function renderJuniorsStage(container) {
     <div class="jk-root ${kids ? 'jk-skin-kids' : 'jk-skin-teen'}">
       ${restorationBanner()}
       <section class="jk-hud" aria-label="${isEs ? 'Tu progreso' : 'Your progress'}">
-        <button class="jk-avatar" onclick="cycleJuniorAvatar()" title="${isEs ? 'Cambiar personaje' : 'Change character'}" aria-label="${isEs ? 'Cambiar personaje' : 'Change character'}">${JK_AVATARS[avIdx]}</button>
+        <button class="jk-avatar" onclick="cycleJuniorAvatar()" title="${isEs ? 'Cambiar personaje' : 'Change character'}" aria-label="${isEs ? 'Cambiar personaje' : 'Change character'}">${avChosen ? JK_AVATARS[avIdx] : '<img src="assets/daniel-mid.jpg" alt="Daniel" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">'}</button>
         <div class="jk-hud__main">
           <p class="jk-hud__name">${escHtml(name)} · <b>${lvl.icon} ${isEs ? 'Nivel' : 'Level'} ${lvlIdx + 1}: ${lvl[lang]}</b></p>
           <div class="jk-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${xpPct}"><i style="width:${xpPct}%"></i></div>

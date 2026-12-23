@@ -8,6 +8,7 @@ import { JUNIOR_TRACKS, JUNIOR_PROJECTS } from './projects.js';
 import { JUNIOR_CAPSULES_G } from './junior_capsules_grade.js';
 import { downloadProgress, restoreFromFile } from './progress_backup.js';
 import { readExistingProgress } from './v5_progress_reader.js';
+import { GUIDE_V5, GUIDE_ORDER_SPROUTS, GUIDE_ORDER_SEEDS } from './guide_v5.js';
 import {
   DOMAINS_V5,
   STAGE_LABELS_V5,
@@ -128,18 +129,18 @@ function weekCardHtml(raw, loc, domain, en) {
 }
 
 function coinsStripHtml(en) {
+  const t = GUIDE_V5.coins[en ? 'en' : 'es'];
   const tiles = [
-    ['+50', en ? 'Score ≥ 80%' : 'Nota ≥ 80%'],
-    ['+100', en ? 'Score ≥ 98%' : 'Nota ≥ 98%'],
-    ['+100', en ? 'Weekly trait' : 'Rasgo semanal'],
-    ['+20–40', en ? 'Junior capsule' : 'Cápsula Junior'],
-    ['+25', en ? 'Habit streak' : 'Racha de hábito'],
+    ['50', en ? 'Grade ≥ 80%' : 'Nota ≥ 80%'],
+    ['100', en ? 'Grade ≥ 98%' : 'Nota ≥ 98%'],
+    ['Flex', en ? 'Automatic on an approved CLUE' : 'Automático al aprobar una CLUE'],
+    ['Junior', en ? 'Mentor assigns · family approves' : 'Lo asigna el mentor · la familia aprueba'],
   ];
   return `
       <div class="v5-card v5-coins-strip">
-        <span class="v5-week__label">🪙 ChanakCoins · ${en ? 'how to earn more' : 'cómo ganar más'}</span>
-        <div class="v5-coins-tiles">${tiles.map(([n, t]) => `<div class="v5-coin-tile"><strong>${n}</strong><span>${t}</span></div>`).join('')}</div>
-        <p class="v5-note">${en ? 'Coins are recorded officially in the school system (SIS). Junior coins wait for family approval.' : 'Los coins se registran oficialmente en el sistema del colegio (SIS). Los coins Junior esperan la aprobación de la familia.'}</p>
+        <span class="v5-week__label">🪙 ChanakCoins · ${en ? 'how they are earned' : 'cómo se ganan'}</span>
+        <div class="v5-coins-tiles">${tiles.map(([n, x]) => `<div class="v5-coin-tile"><strong>${n}</strong><span>${x}</span></div>`).join('')}</div>
+        <p class="v5-note">${t.why} ${en ? 'Cap: 100 per record and 500 per day. The official balance is kept by the SIS.' : 'Tope: 100 por registro y 500 por día. El saldo oficial lo lleva el SIS.'}</p>
       </div>`;
 }
 
@@ -249,15 +250,51 @@ function visibleTabs() {
     { id: 'home', label: en ? '⭐ Today' : '⭐ Hoy' },
     { id: 'path', label: en ? '🧭 Learning Path' : '🧭 Ruta de aprendizaje' },
     { id: 'devotional', label: en ? '🌅 Opening & Devotional' : '🌅 Apertura y Devocional' },
-    { id: 'map', label: en ? '🗺️ Treasure Map' : '🗺️ Mapa del Tesoro' },
-    { id: 'tracks', label: en ? '🏝️ Junior Tracks (10)' : '🏝️ Tracks Junior (10)' },
-    { id: 'radar', label: en ? '🧭 7 Domains' : '🧭 7 Dominios' },
+    { id: 'map', label: en ? '🗺️ My Map' : '🗺️ Mi Mapa' },
     { id: 'book', label: en ? '📘 Domain Book' : '📘 Libro de Dominio' },
     { id: 'tools', label: en ? '🛠️ Tools' : '🛠️ Herramientas' },
   ];
 }
 
+function guideItemHtml(key, en) {
+  const g = GUIDE_V5[key]; const t = g[en ? 'en' : 'es'];
+  return `<div class="v5-guide-item"><div class="v5-guide-item__h">${g.icon} <strong>${t.t}</strong></div>
+    <p><b>${en ? 'What it is' : 'Qué es'}:</b> ${t.what}</p>
+    <p><b>${en ? 'Why' : 'Por qué'}:</b> ${t.why}</p>
+    <p><b>${en ? 'How it connects' : 'Cómo se conecta'}:</b> ${t.how}</p></div>`;
+}
+
+function guideHomeHtml(en) {
+  const order = STATE.stage === 'seeds' ? GUIDE_ORDER_SEEDS : GUIDE_ORDER_SPROUTS;
+  return `
+      <div class="v5-card v5-guide">
+        <h2 style="font-size:21px;margin-bottom:4px;">${en ? 'How your space works' : 'Cómo funciona tu espacio'}</h2>
+        <p style="font-size:13.5px;color:var(--chanak-ink-muted);margin:0 0 12px;">${en ? 'Everything starts from the trait of the week (Curriculum Plan, Block C: Life Skills, Character & Leadership). Each button below does one thing:' : 'Todo parte del rasgo de la semana (Plan de Estudios, Bloque C: Life Skills, Carácter y Liderazgo). Cada botón hace una sola cosa:'}</p>
+        <div class="v5-guide-grid">${order.map((k) => guideItemHtml(k, en)).join('')}</div>
+      </div>`;
+}
+
+function tabIntroHtml(tab, en) {
+  const g = GUIDE_V5[tab];
+  if (!g || STATE.tab === 'home') return '';
+  const t = g[en ? 'en' : 'es'];
+  return `
+      <details class="v5-intro" open>
+        <summary>ℹ️ ${en ? 'What is this?' : '¿Qué es esto?'} <span>${t.t}</span></summary>
+        <p><b>${en ? 'What it is' : 'Qué es'}:</b> ${t.what}</p>
+        <p><b>${en ? 'Why' : 'Por qué'}:</b> ${t.why}</p>
+        <p><b>${en ? 'How it connects' : 'Cómo se conecta'}:</b> ${t.how}</p>
+      </details>`;
+}
+
 function renderPanel() {
+  const en = STATE.lang === 'en';
+  const body = renderPanelBody();
+  if (STATE.tab === 'home') return body + guideHomeHtml(en);
+  return tabIntroHtml(STATE.tab, en) + body;
+}
+
+function renderPanelBody() {
   const en = STATE.lang === 'en';
   const { raw, loc, domain } = currentWeek();
   const dailyWeek = DAILY_DEVOTIONALS[String(raw.week)] || DAILY_DEVOTIONALS['1'];
@@ -309,13 +346,13 @@ function renderPanel() {
             <strong style="display:block;">${snap.doneKeys.length} ${en ? 'projects' : 'proyectos'} · ${snap.capsuleKeys.length} ${en ? 'capsules' : 'cápsulas'}</strong>
             <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">${en ? 'Habit tracker' : 'Tracker'}: ${snap.trackerDoneCount} ${en ? 'days' : 'días'} · ${en ? 'Weekly goals' : 'Metas'}: ${snap.weeklyGoals.length}</p>
             ${snap.savedCoins !== null ? `<p style="font-size:12px;color:var(--chanak-ink-muted);margin:0 0 8px;">🪙 ${snap.savedCoins} ${en ? 'coins saved on this device (official balance is kept by the SIS)' : 'coins guardados en este equipo (el saldo oficial lo lleva el SIS)'}</p>` : ''}
-            <button class="v5-btn v5-btn-outline" data-goto="tracks">${en ? 'Go to Tracks' : 'Ir a Tracks'}</button>
+            <button class="v5-btn v5-btn-outline" data-goto="path">${en ? 'Go to Learning Path' : 'Ir a la Ruta'}</button>
           </div>
           <div class="v5-card" style="margin-bottom:0;border-left:4px solid var(--chanak-life-violet);">
             <span class="v5-badge" style="margin-bottom:6px;">ChanakCoins · §6.6</span>
             <strong style="display:block;">${en ? 'How to Earn More' : 'Cómo ganar más'}</strong>
             <p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0 8px;">+50 (≥80%) · +100 (≥98%) · +100 ${en ? 'trait' : 'rasgo'} · +20–40 ${en ? 'capsule' : 'cápsula'}</p>
-            <button class="v5-btn v5-btn-gold" data-goto="map">${en ? 'Treasure Map →' : 'Mapa del Tesoro →'}</button>
+            <button class="v5-btn v5-btn-gold" data-goto="map">${en ? 'My Map →' : 'Mi Mapa →'}</button>
           </div>
         </div>`;
 
@@ -429,35 +466,9 @@ function renderPanel() {
           <div><span class="v5-badge">${cur.domain}</span><h3 style="font-size:19px;margin:4px 0;">${cur.icon} ${en ? cur.enT : cur.esT}</h3><p style="font-size:13.5px;">${en ? cur.enS : cur.esS}</p></div>
           <button class="v5-btn v5-btn-teal" id="v5-speak-stop">🔊 ${en ? 'Hear Daniel' : 'Escuchar'}</button>
         </div>
-      </div>`;
-  }
-
-  if (STATE.tab === 'tracks') {
-    const active = JUNIOR_TRACKS.find((t) => t.id === STATE.jrTrack) || JUNIOR_TRACKS[0];
-    const projects = JUNIOR_PROJECTS.filter((p) => p.track === active.id);
-    const themes = [...new Set(JUNIOR_CAPSULES_G.map((c) => c.theme))];
-    return `
-      <div class="v5-card">
-        <h2 style="font-size:22px;margin-bottom:10px;">${en ? '10 Junior Tracks · 80 Mini-Projects' : '10 Tracks Junior · 80 Mini-Proyectos'}</h2>
-        <div class="v5-grid-tracks">
-          ${JUNIOR_TRACKS.map((t) => `<button class="v5-tab ${t.id === STATE.jrTrack ? 'is-active' : ''}" style="border-radius:12px;text-align:left;" data-jrtrack="${t.id}">${t.icon} ${en ? t.en : t.es}</button>`).join('')}
-        </div>
-        <div class="v5-grid-3" style="margin-top:14px;">
-          ${projects.map((p) => `<div class="v5-card" style="margin-bottom:0;background:var(--chanak-bg);"><strong>${p.n}. ${p[STATE.lang].title}</strong><p style="font-size:12.5px;color:var(--chanak-ink-muted);margin:4px 0;">${p[STATE.lang].desc}</p><span class="v5-badge">${p[STATE.lang].ref}</span></div>`).join('')}
-        </div>
       </div>
       <div class="v5-card">
-        <h3 style="font-size:18px;margin-bottom:8px;">${en ? '11 Thematic Capsule Units' : '11 Temas de Cápsulas'}</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          ${themes.map((th) => `<span class="v5-badge">${th}</span>`).join('')}
-        </div>
-      </div>`;
-  }
-
-  if (STATE.tab === 'radar') {
-    return `
-      <div class="v5-card">
-        <h2 style="font-size:22px;margin-bottom:12px;">${en ? '7 Official Domains (D1–D7)' : '7 Dominios Oficiales (D1–D7)'}</h2>
+        <h2 style="font-size:22px;margin-bottom:12px;">${en ? 'Balance across the 7 Domains (D1–D7)' : 'Equilibrio en los 7 Dominios (D1–D7)'}</h2>
         <div class="v5-radar-wrap">
           <svg class="v5-radar-svg" viewBox="0 0 480 400">${renderRadarSvg()}</svg>
           <div>

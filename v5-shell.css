@@ -370,3 +370,13 @@
 .v5-live { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .v5-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .v5-chip { display: inline-block; padding: 5px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700; background: rgba(31,58,95,.08); border: 1px solid var(--chanak-border, rgba(0,0,0,.1)); }
+
+.v5-coins-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.v5-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.v5-guide-item { padding: 14px; border-radius: 14px; background: var(--chanak-bg, #FFF9ED); border: 1px solid var(--chanak-border, rgba(0,0,0,.1)); }
+.v5-guide-item__h { font-size: 15px; margin-bottom: 6px; }
+.v5-guide-item p, .v5-intro p { font-size: 13.5px; line-height: 1.5; margin: 4px 0; }
+.v5-intro { margin-bottom: 14px; padding: 12px 16px; border-radius: 14px; background: rgba(31,58,95,.06); border: 1px solid var(--chanak-border, rgba(0,0,0,.1)); }
+.v5-intro summary { cursor: pointer; font-weight: 800; font-size: 14px; }
+.v5-intro summary span { font-weight: 600; color: var(--chanak-ink-muted); margin-left: 6px; }
+@media (max-width: 820px) { .v5-guide-grid { grid-template-columns: 1fr; } .v5-coins-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
