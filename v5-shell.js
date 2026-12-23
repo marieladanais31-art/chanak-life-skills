@@ -21,11 +21,18 @@ const hasSisSession = Boolean(params.get('token') && params.get('student_id'));
 const studentIdLabel = params.get('student_id') ? String(params.get('student_id')).slice(0, 18) : null;
 
 function inferInitialStage() {
+  // Routing rule from direction: PROGRAM takes precedence over grade.
+  // Dual Diploma (including 8th grade) always shows the LMS handoff card;
+  // Off-Campus 8th without Dual stays in Pathfinders (app).
+  const mode = String(params.get('mode') || '').toLowerCase();
+  const program = String(params.get('program') || '').toLowerCase();
+  if (mode === 'dual' || program === 'dual_diploma') return 'dual_diploma';
+
   const gRaw = String(params.get('grade') || '');
   const gNum = parseInt(gRaw.replace(/\D/g, ''), 10);
   if (/kinder|\bk\b/i.test(gRaw) || gNum === 1 || gNum === 2) return 'seeds';
   if (gNum >= 3 && gNum <= 5) return 'sprouts';
-  if (gNum >= 6 && gNum <= 8) return 'pathfinders'; // 8th stays in Pathfinders per brief
+  if (gNum >= 6 && gNum <= 8) return 'pathfinders';
   if (gNum >= 9 && gNum <= 12) return 'dual_diploma';
   return 'pathfinders';
 }
@@ -153,7 +160,6 @@ function visibleTabs() {
   if (STATE.stage === 'dual_diploma') {
     return [
       { id: 'home', label: en ? '🎓 Dual Diploma LMS' : '🎓 LMS Dual Diploma' },
-      { id: 'devotional', label: en ? '🌅 Opening & Devotional' : '🌅 Apertura y Devocional' },
     ];
   }
   if (STATE.stage === 'seeds') {
@@ -184,10 +190,10 @@ function renderPanel() {
     return `
       <div class="v5-hero">
         <div>
-          <span class="v5-badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:8px;">Foundation · Explorer · Builder · Launch (G9–G12)</span>
-          <h1 style="font-size:clamp(24px,4vw,34px);margin-bottom:8px;">${en ? 'High School Life Skills lives in Dual Diploma LMS' : 'Life Skills de Secundaria vive en el LMS Dual Diploma'}</h1>
-          <p style="font-size:14px;opacity:0.92;margin-bottom:14px;">${en ? 'Grade 8 stays in Pathfinders here. Grades 9–12 use the official Dual Diploma workspace without altering any existing progress or routes.' : '8.º grado permanece en Pathfinders aquí. Los grados 9–12 usan el espacio oficial de Dual Diploma sin alterar ningún progreso ni ruta existente.'}</p>
-          <a class="v5-btn v5-btn-gold" href="${dualDiplomaUrl(STATE.lang)}" target="_blank" rel="noopener noreferrer">${en ? 'Open Dual Diploma LMS →' : 'Abrir LMS Dual Diploma →'}</a>
+          <span class="v5-badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:8px;">Dual Diploma · Grades 8–12 (Foundation–Launch)</span>
+          <h1 style="font-size:clamp(24px,4vw,34px);margin-bottom:8px;">${en ? 'Continue in Dual Diploma Life Skills' : 'Continuar en Life Skills de Dual Diploma'}</h1>
+          <p style="font-size:14px;opacity:0.92;margin-bottom:14px;">${en ? 'Dual Diploma (including Grade 8) and Grades 9–12 work directly in the Dual Diploma LMS without duplicating content here. Off-Campus Grade 8 without Dual stays in Pathfinders.' : 'Dual Diploma (incluido 8.º) y los grados 9.º–12.º trabajan directamente en el LMS de Dual Diploma, sin duplicar contenido aquí. Off-Campus 8.º sin Dual permanece en Pathfinders.'}</p>
+          <a class="v5-btn v5-btn-gold" href="${dualDiplomaUrl(STATE.lang)}" target="_blank" rel="noopener noreferrer">${en ? 'Continue in Dual Diploma Life Skills →' : 'Continuar en Life Skills de Dual Diploma →'}</a>
         </div>
         <div class="v5-mascot"><img src="assets/daniel-mascot.jpg" alt="Daniel Chanak Mascot" /></div>
       </div>`;
