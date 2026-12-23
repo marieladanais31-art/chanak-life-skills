@@ -506,7 +506,7 @@ function render() {
           <img src="logo-chanak.png" alt="Chanak International Academy" />
           <div class="v5-brand-copy">
             <strong>${en ? 'Life Skills, Character & Leadership' : 'Habilidades para la Vida, Carácter y Liderazgo'}</strong>
-            <span>${STATE.stage === 'dual_diploma' ? 'G9–G12 · Dual Diploma' : (en ? STAGE_LABELS_V5[STATE.stage].en : STAGE_LABELS_V5[STATE.stage].es)}</span>
+            <span class="v5-hdr-pills"><b class="v5-stage-pill">${STATE.stage === 'dual_diploma' ? 'G9–G12 · Dual Diploma' : (en ? STAGE_LABELS_V5[STATE.stage].en : STAGE_LABELS_V5[STATE.stage].es)}</b><b class="v5-week-pill">${en ? 'Week' : 'Semana'} ${currentWeek().raw.week} · ${currentWeek().loc.trait} · ${currentWeek().domain.code}</b></span>
           </div>
         </a>
         <div class="v5-header-right">
@@ -527,6 +527,13 @@ function render() {
           <button class="v5-menu-btn" id="v5-close-menu" aria-label="Close">✕</button>
         </div>
         ${studentIdLabel ? `<div style="font-size:12px;color:var(--chanak-ink-muted);">ID: ${studentIdLabel}</div>` : ''}
+        <div class="v5-drawer-sec">${en ? 'My space' : 'Mi espacio'}</div>
+        ${tabs.map((t) => `<button class="v5-drawer-item ${STATE.tab === t.id ? 'is-current' : ''}" data-goto="${t.id}" data-close-drawer="1"><span>${t.label}</span><span>→</span></button>`).join('')}
+        <div class="v5-drawer-sec">${en ? 'Quick links' : 'Accesos rápidos'}</div>
+        <a class="v5-drawer-item" href="https://meet.google.com/gye-nzqs-gdd" target="_blank" rel="noopener noreferrer"><span>📹 ${en ? 'Live class (Google Meet)' : 'Clase en vivo (Google Meet)'}</span><span>↗</span></a>
+        <a class="v5-drawer-item" href="https://chanak-lms-portal.vercel.app/apps/chanak-flex" target="_blank" rel="noopener noreferrer"><span>🚀 Chanak Flex LMS</span><span>↗</span></a>
+        <a class="v5-drawer-item" href="https://sis.chanakacademy.org/" target="_blank" rel="noopener noreferrer"><span>🏫 ${en ? 'Back to my SIS profile' : 'Volver a mi perfil del SIS'}</span><span>↗</span></a>
+        <div class="v5-drawer-sec">${en ? 'Settings' : 'Ajustes'}</div>
         <label style="font-size:12px;font-weight:700;">${en ? 'Stage' : 'Etapa'}
           <select id="v5-stage-select" style="width:100%;margin-top:4px;padding:8px;border-radius:10px;border:1px solid var(--chanak-border);">
             <option value="seeds" ${STATE.stage === 'seeds' ? 'selected' : ''}>Seeds (K–2 · Familia)</option>
