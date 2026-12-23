@@ -1,0 +1,52 @@
+/*
+ * Chanak Shared Visual Tokens (Fase 0)
+ * Copia idéntica a chanak-sis/src/styles/chanak-tokens.css para reutilizar entre apps.
+ */
+:root {
+  --chanak-bg: #FAF7F2;
+  --chanak-surface: #FFFFFF;
+  --chanak-surface-soft: #F4EFE6;
+  --chanak-ink: #16212E;
+  --chanak-ink-muted: #526071;
+  --chanak-border: #E6DFD2;
+
+  --chanak-core: #1E3A5F;
+  --chanak-core-accent: #2563EB;
+  --chanak-core-soft: #E8F0FC;
+
+  --chanak-local: #0F766E;
+  --chanak-local-soft: #E5F5F3;
+
+  --chanak-life-gold: #B45309;
+  --chanak-life-violet: #6D28D9;
+  --chanak-life-soft: #F3EEFF;
+
+  --chanak-ok: #15803D;
+  --chanak-ok-soft: #E7F6EC;
+  --chanak-warn: #B45309;
+  --chanak-warn-soft: #FEF3C7;
+  --chanak-bad: #BE123C;
+  --chanak-bad-soft: #FFE8EE;
+
+  --chanak-font-serif: 'Fraunces', Georgia, serif;
+  --chanak-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+
+  --chanak-radius-sm: 12px;
+  --chanak-radius-md: 16px;
+  --chanak-radius-lg: 22px;
+  --chanak-shadow-sm: 0 4px 14px rgba(22, 33, 46, 0.05);
+  --chanak-shadow-md: 0 12px 32px rgba(22, 33, 46, 0.07), 0 2px 6px rgba(22, 33, 46, 0.04);
+}
+
+.chanak-verse-kjv {
+  border-left: 4px solid var(--chanak-life-gold);
+  padding: 0.75rem 1rem;
+  background: transparent;
+  font-family: var(--chanak-font-serif);
+  color: var(--chanak-ink);
+  line-height: 1.5;
+}
+
+.chanak-tabular {
+  font-variant-numeric: tabular-nums;
+}
