@@ -2829,6 +2829,7 @@ const COIN_AMOUNTS = {
   reto_submitted: 25,
   quarterly_project: 50,
   riasec_test: 50,
+  trait_week_complete: 50, // rasgo de la semana: devocional 5 días + nota diaria
 };
 
 async function awardCoins(event, label = '', reasonText = '') {
@@ -2842,7 +2843,7 @@ async function awardCoins(event, label = '', reasonText = '') {
   if (!state.token) {
     addCoins(optimistic);
     showCoinToast(`+${optimistic} ChanakCoins · ${reasonText || label}`);
-    return;
+    return true;
   }
 
   try {
@@ -2866,7 +2867,7 @@ async function awardCoins(event, label = '', reasonText = '') {
 
     if (data.duplicate) {
       showCoinToast('✓ Ya registrado anteriormente — sin monedas duplicadas');
-      return;
+      return true;
     }
 
     addCoins(data.amount);
@@ -2880,8 +2881,10 @@ async function awardCoins(event, label = '', reasonText = '') {
         timestamp: new Date().toISOString()
       }, '*');
     }
+    return true;
   } catch (err) {
     showCoinToast('⚠️ Sin conexión con el SIS — tus ChanakCoins no se registraron.');
+    return false;
   }
 }
 
@@ -3110,6 +3113,9 @@ function renderWeekHero() {
       <div class="cv-days">${days.map((on, i) => `<button class="cv-day ${on ? 'on' : ''}" onclick="charToggle(${w.week},'days',${i})" aria-pressed="${on}"><span>${on ? '✅' : '⬜'}</span>${dayN[i]}</button>`).join('')}</div>
       <div class="cv-bar" role="progressbar" aria-valuenow="${done * 20}" aria-valuemin="0" aria-valuemax="100"><i style="width:${done * 20}%"></i></div>
       <p class="cv-sub">${done === 5 ? '🎉 ' + escHtml(L('¡Semana completa! Eres constante.', 'Full week! You are consistent.')) : escHtml(L(`${done} de 5 días`, `${done} of 5 days`))}</p>
+      ${(() => { const dn = cStore(`w${w.week}_dnotes`, ['', '', '', '', '']); const nDone = dn.filter((t) => String(t || '').trim().length >= TRAIT_DAY_MIN).length; const got = cStore(`w${w.week}_wk50`, false);
+        return `<div class="cv-dnotes"><p class="cv-sub"><b>${escHtml(L('Escribe algo cada día', 'Write something each day'))}</b> · ${escHtml(L(`${nDone} de 5 notas`, `${nDone} of 5 notes`))}. ${got ? '🏅 ' + escHtml(L('¡Ya ganaste las 50 monedas del rasgo!', 'You already earned the 50 trait coins!')) : escHtml(L('Con los 5 días marcados y una nota cada día ganas +50 🪙.', 'Check all 5 days and write a note each day to earn +50 🪙.'))}</p>
+        ${dayN.map((dl, i) => `<label class="cv-sub" for="cv-dn${i}">${escHtml(dl)}</label><input id="cv-dn${i}" class="cv-ta" type="text" maxlength="300" value="${escHtml(dn[i] || '')}" placeholder="${escHtml(L('¿Cómo viviste el rasgo hoy? (una frase)', 'How did you live the trait today? (one sentence)'))}" oninput="charSaveDayNote(${w.week},${i},this.value)">`).join('')}</div>`; })()}
       <label class="cv-sub" for="cv-note">${escHtml(L('¿Cómo lo apliqué? ¿Qué pasó, qué hice y cómo resultó?', 'How did I apply it? What happened, what did I do, and how did it turn out?'))}</label>
       <textarea id="cv-note" class="cv-ta" rows="3" maxlength="800" placeholder="${escHtml(L('Escríbelo con tus palabras…', 'Write it in your own words…'))}">${escHtml(note)}</textarea>
       <button class="btn-primary cv-save" onclick="charSaveNote(${w.week})">💾 ${escHtml(L('Guardar y ganar monedas', 'Save & earn coins'))}</button>`;
@@ -3174,7 +3180,20 @@ function charSelectWeek(n) { const c = charState(); c.week = Math.max(1, Math.mi
 function charTab(t) { charState().tab = t; charRerender(); }
 function charToggleFicha() { const c = charState(); c.ficha = !c.ficha; charRerender(); }
 function charShowCluster(n) { charState().cluster = n; charRerender(); if (n) setTimeout(() => { const el = document.querySelector('.cv-clpanel'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30); }
-function charToggle(week, kind, i) { const key = `w${week}_${kind}`; const arr = cStore(key, [false, false, false, false, false]); arr[i] = !arr[i]; cSave(key, arr); charRerender(); if (arr.filter(Boolean).length === 5) celebrate(); }
+function charToggle(week, kind, i) { const key = `w${week}_${kind}`; const arr = cStore(key, [false, false, false, false, false]); arr[i] = !arr[i]; cSave(key, arr); charRerender(); if (arr.filter(Boolean).length === 5) celebrate(); if (kind === 'days') charCheckWeek(week); }
+// Rasgo de la semana completo: los 5 días marcados y algo escrito cada día = +50 (el servidor decide el monto y evita duplicados).
+const TRAIT_DAY_MIN = 10;
+function charWeekComplete(week) {
+  const days = cStore(`w${week}_days`, [false, false, false, false, false]); const notes = cStore(`w${week}_dnotes`, ['', '', '', '', '']);
+  return days.length === 5 && days.every(Boolean) && notes.length === 5 && notes.every((t) => String(t || '').trim().length >= TRAIT_DAY_MIN);
+}
+async function charCheckWeek(week) {
+  if (!charWeekComplete(week) || cStore(`w${week}_wk50`, false)) return;
+  const w = AGENDA_2026_2027.find((x) => x.week === week);
+  const ok = await awardCoins('trait_week_complete', `trait-week:w${week}`, `${L('Rasgo de la semana completo', 'Trait of the week complete')}: ${w ? (state.lang === 'en' ? w.traitEn : w.trait) : week}`);
+  if (ok) { cSave(`w${week}_wk50`, true); charRerender(); }
+}
+function charSaveDayNote(week, i, v) { const arr = cStore(`w${week}_dnotes`, ['', '', '', '', '']); arr[i] = String(v).slice(0, 300); cSave(`w${week}_dnotes`, arr); charCheckWeek(week); }
 function charAmen(week) { cSave(`w${week}_amen`, cStore(`w${week}_amen`, 0) + 1); charRerender(); }
 function charSaveQ(week, i, v) { cSave(`w${week}_q${i}`, String(v).slice(0, 500)); }
 function charSaveNote(week) {
@@ -3186,7 +3205,7 @@ function charSaveNote(week) {
   charRerender();
 }
 window.charSelectWeek = charSelectWeek; window.charTab = charTab; window.charToggleFicha = charToggleFicha; window.charShowCluster = charShowCluster;
-window.charToggle = charToggle; window.charAmen = charAmen; window.charSaveQ = charSaveQ; window.charSaveNote = charSaveNote;
+window.charToggle = charToggle; window.charSaveDayNote = charSaveDayNote; window.charAmen = charAmen; window.charSaveQ = charSaveQ; window.charSaveNote = charSaveNote;
 
 async function renderCharacterView(container, cached = false) {
   if (!cached) container.innerHTML = `<div class="char-view"><p class="char-loading">${escHtml(L('Cargando carácter…', 'Loading character…'))}</p></div>`;
