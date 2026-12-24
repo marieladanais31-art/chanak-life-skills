@@ -39,8 +39,8 @@ const JK_COINS = 25; // el servidor decide el monto real (award_life_skills_coin
 const STATIC_EN = {
  "🎓 Estudiante": "🎓 Student",
  "🧑‍🏫 Mentor": "🧑‍🏫 Mentor",
- "🌱 Secundaria (8–12)": "🌱 High School (8–12)",
- "🌿 Junior (1–7)": "🌿 Junior (1–7)",
+ "🌱 Bachillerato (9–12)": "🌱 High School (9–12)",
+ "🌿 Seeds–Pathfinders (K–8)": "🌿 Seeds–Pathfinders (K–8)",
  "🌱 Sembrador": "🌱 Sower",
  "Carácter · Propósito · Servicio · Emprendimiento · College Prep": "Character · Purpose · Service · Entrepreneurship · College Prep",
  "Desarrollo de carácter, autodisciplina, mayordomía financiera, relaciones sanas y liderazgo de impacto real con cosmovisión bíblica.": "Character formation, self-discipline, financial stewardship, healthy relationships and impactful leadership with a Biblical worldview.",
