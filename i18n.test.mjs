@@ -10,7 +10,7 @@ test('el diccionario inglés de la app tiene más de 600 textos y ninguno vacío
 });
 test('el inglés es el idioma principal: estado inicial, html, selector EN | ES y ficha imprimible', () => {
   const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
-  const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('./classic.html', import.meta.url), 'utf8');
   assert.match(app, /lang: 'en', \/\/ el inglés es el idioma principal/);
   assert.match(app, /: \(saved === 'es' \|\| saved === 'en' \? saved : 'en'\)/);
   assert.match(html, /<html lang="en" translate="no">/);

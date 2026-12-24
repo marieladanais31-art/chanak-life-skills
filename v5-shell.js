@@ -84,13 +84,14 @@ function readOnlyCoinsLabel() {
   return saved !== null && !Number.isNaN(Number(saved)) ? `${parseInt(saved, 10)}` : (STATE.lang === 'en' ? 'Synced' : 'SIS');
 }
 
-function frameSrc(view) {
+function frameSrc(view, force = false) {
   const q = new URLSearchParams(window.location.search);
-  q.set('view', view);
+  // El SIS puede indicar la vista (p. ej. view=ruta para Bachillerato/Dual): se respeta salvo que se fuerce otra herramienta.
+  if (force || !q.get('view')) q.set('view', view);
   q.set('embed', '1');
   q.set('lang', STATE.lang);
   if (!q.get('audience') && !q.get('mode')) q.set('audience', 'junior');
-  return `/index.html?${q.toString()}`;
+  return `/classic.html?${q.toString()}`;
 }
 
 function liveClassHtml(en) {
@@ -475,7 +476,7 @@ function renderPanelBody() {
   }
 
   // herramientas nativas (escriben en las mismas claves de siempre)
-  return toolsHtml(en, frameSrc('test-dones'));
+  return toolsHtml(en, frameSrc('test-dones', true));
 }
 
 function fitToolsFrame() {
@@ -544,7 +545,7 @@ function render() {
         </label>
         <button class="v5-drawer-item" id="v5-backup-save"><span>💾 ${en ? 'Save progress backup (JSON)' : 'Guardar respaldo (JSON)'}</span><span>↓</span></button>
         <label class="v5-drawer-item" style="cursor:pointer;"><span>📂 ${en ? 'Restore backup (JSON)' : 'Restaurar respaldo (JSON)'}</span><span>↑</span><input id="v5-backup-load" type="file" accept="application/json,.json" style="display:none;" /></label>
-        <a class="v5-drawer-item" href="/index.html" style="text-decoration:none;"><span>↩ ${en ? 'Open Classic View' : 'Abrir Vista Clásica'}</span><span>→</span></a>
+        <a class="v5-drawer-item" href="/classic.html" style="text-decoration:none;"><span>↩ ${en ? 'Open Classic View' : 'Abrir Vista Clásica'}</span><span>→</span></a>
       </div>
     </div>
 
